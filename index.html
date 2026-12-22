@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediInfo — Find Trusted Medicine Information (Demo)</title>
+<meta name="description" content="Demo medicine information website. Search medicines, browse categories, and read general information about common medicines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0d9488; --teal-dark:#0f766e; --teal-light:#ccfbf1;
+    --blue:#e0f2fe; --blue-mid:#38bdf8; --ink:#0f2a33; --muted:#5b7280;
+    --bg:#f4fafb; --card:#ffffff; --line:#dcebee;
+    --shadow:0 8px 28px rgba(13,84,94,.10); --shadow-hover:0 16px 38px rgba(13,84,94,.16);
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .demo-ribbon{background:linear-gradient(90deg,var(--teal-dark),var(--teal));color:#fff;text-align:center;font-size:.82rem;font-weight:600;letter-spacing:.04em;padding:7px 12px}
+  header.site{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
+  .header-in{display:flex;align-items:center;gap:22px;padding:14px 0;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;color:var(--teal-dark)}
+  .logo .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--blue-mid));display:grid;place-items:center;color:#fff;font-size:1.25rem;box-shadow:var(--shadow)}
+  .logo small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  nav.main{display:flex;gap:6px;margin-left:auto}
+  nav.main a{padding:9px 16px;border-radius:999px;font-weight:600;font-size:.95rem;color:var(--muted);transition:.2s}
+  nav.main a:hover{background:var(--teal-light);color:var(--teal-dark)}
+  nav.main a.active{background:var(--teal);color:#fff}
+  .header-search{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;min-width:230px}
+  .header-search input{border:none;outline:none;font:inherit;font-size:.92rem;width:100%;background:transparent;color:var(--ink)}
+  .header-search button{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:600;font-size:.88rem;transition:.2s}
+  .header-search button:hover{background:var(--teal-dark)}
+  .view{display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .hero{background:linear-gradient(135deg,#ecfeff 0%,var(--blue) 55%,var(--teal-light) 100%);padding:72px 0 64px;position:relative;overflow:hidden}
+  .hero::after{content:"✚";position:absolute;right:4%;top:8%;font-size:15rem;color:rgba(13,148,136,.07);line-height:1;pointer-events:none}
+  .hero .badge{display:inline-block;background:#fff;color:var(--teal-dark);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;box-shadow:var(--shadow);margin-bottom:18px}
+  .hero h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.12;font-weight:800;max-width:640px}
+  .hero h1 span{color:var(--teal)}
+  .hero p.lead{margin:18px 0 30px;font-size:1.12rem;color:var(--muted);max-width:580px}
+  .hero-search{display:flex;background:#fff;border-radius:999px;padding:6px;box-shadow:var(--shadow);max-width:620px;position:relative;z-index:1}
+  .hero-search input{flex:1;border:none;outline:none;font:inherit;font-size:1rem;padding:10px 18px;background:transparent;color:var(--ink);min-width:0}
+  .hero-search button{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:12px 28px;font-weight:700;font-size:1rem;transition:.2s;white-space:nowrap}
+  .hero-search button:hover{background:var(--teal-dark);transform:translateY(-1px)}
+  .hero-stats{display:flex;gap:34px;margin-top:38px;flex-wrap:wrap;position:relative;z-index:1}
+  .hero-stats div b{display:block;font-size:1.5rem;color:var(--teal-dark)}
+  .hero-stats div span{font-size:.86rem;color:var(--muted);font-weight:500}
+  section.block{padding:60px 0 10px}
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .section-head h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:800}
+  .section-head p{color:var(--muted);margin-top:4px}
+  .link-btn{color:var(--teal-dark);font-weight:700;font-size:.95rem}
+  .link-btn:hover{text-decoration:underline}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px}
+  .cat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 18px;text-align:left;box-shadow:var(--shadow);transition:.25s;width:100%}
+  .cat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:var(--teal)}
+  .cat-card .icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;margin-bottom:14px;background:var(--blue)}
+  .cat-card h3{font-size:1.02rem;font-weight:700}
+  .cat-card p{font-size:.85rem;color:var(--muted);margin-top:3px}
+  .med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+  .med-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:.25s;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+  .med-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:var(--teal)}
+  .med-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pill{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 11px;border-radius:999px}
+  .med-icon{font-size:1.6rem}
+  .med-card h3{font-size:1.15rem;font-weight:800}
+  .med-card .generic{font-size:.88rem;color:var(--muted);font-weight:500}
+  .med-card .desc{font-size:.92rem;color:#3d5563;flex:1}
+  .med-meta{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:.86rem}
+  .med-meta .strength{font-weight:700;color:var(--teal-dark)}
+  .med-meta .more{font-weight:700;color:var(--teal)}
+  .med-card:hover .more{text-decoration:underline}
+  .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding-bottom:10px}
+  .tip{background:linear-gradient(150deg,#fff,var(--blue));border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);transition:.25s}
+  .tip:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+  .tip .icon{font-size:1.9rem;margin-bottom:12px}
+  .tip h3{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+  .tip p{font-size:.92rem;color:var(--muted)}
+  .page-hero{background:linear-gradient(135deg,#ecfeff,var(--blue));padding:48px 0 40px}
+  .page-hero h1{font-size:clamp(1.9rem,4vw,2.7rem);font-weight:800}
+  .page-hero p{color:var(--muted);margin-top:8px;max-width:620px}
+  .toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:34px 0 8px}
+  .toolbar .search{flex:1;min-width:240px;display:flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 5px 5px 18px;box-shadow:var(--shadow)}
+  .toolbar .search input{flex:1;border:none;outline:none;font:inherit;background:transparent;color:var(--ink);min-width:0}
+  .toolbar .search button{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:9px 20px;font-weight:700}
+  .toolbar .search button:hover{background:var(--teal-dark)}
+  .filters{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 26px}
+  .filter-btn{background:#fff;border:1.5px solid var(--line);color:var(--muted);font-weight:600;font-size:.9rem;padding:9px 18px;border-radius:999px;transition:.2s}
+  .filter-btn:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .filter-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+  .result-count{color:var(--muted);font-size:.92rem;font-weight:500;margin-bottom:16px}
+  .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--radius);padding:52px 24px;text-align:center;color:var(--muted)}
+  .empty .icon{font-size:2.6rem;margin-bottom:10px}
+  .empty h3{color:var(--ink);margin-bottom:6px}
+  .spacer{height:56px}
+  .back-link{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--teal-dark);margin:30px 0 18px;font-size:.95rem}
+  .back-link:hover{text-decoration:underline}
+  .detail-head{background:linear-gradient(135deg,#ecfeff,var(--blue));border:1px solid var(--line);border-radius:24px;padding:36px;box-shadow:var(--shadow);display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+  .detail-icon{width:96px;height:96px;border-radius:24px;background:#fff;display:grid;place-items:center;font-size:3rem;box-shadow:var(--shadow)}
+  .detail-head h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;line-height:1.15}
+  .detail-head .generic{color:var(--muted);font-weight:500;margin:4px 0 14px}
+  .detail-tags{display:flex;gap:9px;flex-wrap:wrap}
+  .tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-size:.85rem;font-weight:600;color:var(--teal-dark)}
+  .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:26px}
+  .info-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .info-card h3{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:800;margin-bottom:10px}
+  .info-card p,.info-card li{font-size:.95rem;color:#3d5563}
+  .info-card ul{padding-left:19px}
+  .info-card li{margin:5px 0}
+  .disclaimer{background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--radius);padding:20px 24px;margin-top:26px;font-size:.93rem;color:#92400e;display:flex;gap:14px}
+  .disclaimer .icon{font-size:1.4rem}
+  footer.site{background:#0b2e35;color:#c7dde2;margin-top:70px;padding:52px 0 30px}
+  .footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:34px;margin-bottom:36px}
+  footer.site h4{color:#fff;font-size:1rem;margin-bottom:14px}
+  footer.site p,footer.site a{font-size:.92rem}
+  footer.site ul{list-style:none}
+  footer.site li{margin:8px 0}
+  footer.site a:hover{color:#fff;text-decoration:underline}
+  .footer-logo{color:#fff;font-weight:800;font-size:1.3rem;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .footer-disclaimer{border-top:1px solid rgba(255,255,255,.14);padding-top:22px;font-size:.86rem;color:#93b4bc}
+  .footer-credit{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:.9rem}
+  .footer-credit a{color:#5eead4;font-weight:700}
+  @media (max-width:760px){
+    .header-in{gap:12px}
+    nav.main{margin-left:0;order:3;width:100%}
+    .header-search{flex:1}
+    .hero{padding:48px 0 44px}
+    .hero-search{flex-direction:column;border-radius:22px;padding:10px;gap:8px}
+    .hero-search input{padding:10px 12px;text-align:center}
+    .detail-head{padding:26px}
+    section.block{padding-top:44px}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-ribbon">DEMO WEBSITE — Built to show web development skills. Medicine information is general only.</div>
+
+<header class="site">
+  <div class="wrap header-in">
+    <a class="logo" href="#home">
+      <span class="mark">✚</span>
+      <span>MediInfo<small>Medicine Guide</small></span>
+    </a>
+    <nav class="main" id="mainNav">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#medicines" data-nav="medicines">Medicines</a>
+      <a href="#medicines" data-nav="categories" id="navCategories">Categories</a>
+    </nav>
+    <form class="header-search" id="headerSearchForm">
+      <input type="search" id="headerSearchInput" placeholder="Search a medicine…" aria-label="Search a medicine">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+
+<main>
+  <!-- PAGE 1: HOME -->
+  <div class="view" id="view-home">
+    <section class="hero">
+      <div class="wrap">
+        <span class="badge">Medicine Information Demo</span>
+        <h1>Find Trusted <span>Medicine Information</span></h1>
+        <p class="lead">Search common medicines and read clear, general information about what they are used for, common side effects, warnings and safe storage — all in one place.</p>
+        <form class="hero-search" id="heroSearchForm">
+          <input type="search" id="heroSearchInput" placeholder="Try “Paracetamol” or “Vitamin D”…" aria-label="Search medicines">
+          <button type="submit">🔍 Search</button>
+        </form>
+        <div class="hero-stats">
+          <div><b id="statMedicines">14</b><span>Medicines listed</span></div>
+          <div><b>6</b><span>Categories</span></div>
+          <div><b>100%</b><span>Free information</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h2>Browse by Category</h2><p>Pick a category to see related medicines.</p></div>
+          <a class="link-btn" href="#medicines">View all medicines →</a>
+        </div>
+        <div class="cat-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h2>Popular Medicines</h2><p>Commonly searched medicines in this demo.</p></div>
+          <a class="link-btn" href="#medicines">See full list →</a>
+        </div>
+        <div class="med-grid" id="popularGrid"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h2>Health Tips</h2><p>Simple habits for using medicines safely.</p></div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip"><div class="icon">📋</div><h3>Always Read the Label</h3><p>Check the name, strength and expiry date before taking any medicine, and follow the instructions on the packet.</p></div>
+          <div class="tip"><div class="icon">🩺</div><h3>Ask a Doctor or Pharmacist</h3><p>If you are unsure about a medicine, pregnant, or taking other medicines, ask a doctor or pharmacist first.</p></div>
+          <div class="tip"><div class="icon">🧒</div><h3>Keep Away from Children</h3><p>Store medicines in a cool, dry place, out of the reach and sight of children, ideally in a locked cabinet.</p></div>
+          <div class="tip"><div class="icon">⏰</div><h3>Finish Prescribed Courses</h3><p>For antibiotics and other prescribed courses, complete the full course unless your doctor tells you to stop.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PAGE 2: MEDICINES -->
+  <div class="view" id="view-medicines">
+    <section class="page-hero">
+      <div class="wrap">
+        <h1>Medicines</h1>
+        <p>Search by name or filter by category. Click any medicine card to read its general information.</p>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="toolbar">
+        <form class="search" id="listSearchForm">
+          <input type="search" id="listSearchInput" placeholder="Search by medicine or generic name…" aria-label="Search medicines">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+      <div class="filters" id="filterBar"></div>
+      <p class="result-count" id="resultCount"></p>
+      <div class="med-grid" id="medicineGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <div class="icon">🔎</div>
+        <h3>No medicines found</h3>
+        <p>Try a different spelling, or clear the search and filters.</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: MEDICINE DETAILS -->
+  <div class="view" id="view-details">
+    <div class="wrap" id="detailsWrap"></div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo"><span>✚</span> MediInfo</div>
+        <p>A demo medicine information website showing how patients can search medicines and read general information online.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#medicines">All Medicines</a></li>
+          <li><a href="#medicines">Categories</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <ul id="footerCategories"></ul>
+      </div>
+      <div>
+        <h4>About This Demo</h4>
+        <p>This is a demo website. It does not sell medicines, take orders, or give personal medical advice.</p>
+      </div>
+    </div>
+    <div class="footer-disclaimer">
+      ⚠️ This website is for information only and is not a substitute for medical advice. Always consult a doctor.
+    </div>
+    <div class="footer-credit">
+      <span>© 2026 MediInfo (Demo). All rights reserved.</span>
+      <span>Built by <strong>Usman Nasir</strong> · <a href="https://www.fiverr.com/webcraftlabs1" target="_blank" rel="noopener">Hire me on Fiverr</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* DATA — general, label-style information only */
+const CATEGORIES = [
+  { name:"Pain Relief",     icon:"💊", color:"#fee2e2", blurb:"Fever & everyday pain" },
+  { name:"Antibiotics",     icon:"🦠", color:"#fef3c7", blurb:"Bacterial infections" },
+  { name:"Vitamins",        icon:"🌿", color:"#dcfce7", blurb:"Supplements & support" },
+  { name:"Diabetes",        icon:"🩸", color:"#e0e7ff", blurb:"Blood sugar control" },
+  { name:"Blood Pressure",  icon:"❤️", color:"#fce7f3", blurb:"Heart & circulation" },
+  { name:"Allergy",         icon:"🤧", color:"#e0f2fe", blurb:"Sneezing & itching" }
+];
+
+const MEDICINES = [
+  { id:"paracetamol", name:"Paracetamol", generic:"Acetaminophen", category:"Pain Relief", icon:"💊",
+    strengths:"500 mg tablets · 120 mg/5 ml syrup", popular:true,
+    desc:"Widely used to relieve mild to moderate pain and reduce fever.",
+    usedFor:"Paracetamol is commonly used for headaches, toothache, muscle aches, period pain, and to reduce fever caused by colds and flu.",
+    howToUse:"Follow the dose instructions on the packet or given by your doctor or pharmacist. Do not take more than the stated maximum in 24 hours, and check other cold and flu products, as many already contain paracetamol.",
+    sideEffects:["Side effects are uncommon when taken as directed","Rarely, skin rash or allergic reaction","Taking too much can seriously damage the liver"],
+    warnings:"Never exceed the recommended dose. Ask a doctor first if you have liver problems, drink alcohol regularly, or take other medicines containing paracetamol. Seek urgent medical help if too much is taken, even if you feel well.",
+    storage:"Store below 25°C in a dry place, away from direct sunlight and out of reach of children." },
+
+  { id:"ibuprofen", name:"Ibuprofen", generic:"Ibuprofen (NSAID)", category:"Pain Relief", icon:"🧴",
+    strengths:"200 mg · 400 mg tablets · gel", popular:true,
+    desc:"Anti-inflammatory painkiller for pain, swelling and fever.",
+    usedFor:"Ibuprofen is used for back pain, period pain, dental pain, sprains, arthritis pain, and fever. It belongs to a group of medicines called NSAIDs.",
+    howToUse:"Take with or after food, following the packet instructions or your doctor's advice. Use the lowest dose that controls your symptoms, for the shortest time needed.",
+    sideEffects:["Stomach ache, indigestion or nausea","Headache or dizziness","Rarely, stomach ulcers or bleeding"],
+    warnings:"Avoid if you have stomach ulcers, severe asthma, kidney or heart problems, or are in the last 3 months of pregnancy, unless a doctor advises it. Tell your doctor about other medicines you take, especially blood thinners.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"aspirin", name:"Aspirin", generic:"Acetylsalicylic acid", category:"Pain Relief", icon:"🫀",
+    strengths:"75 mg · 300 mg tablets",
+    desc:"Used for pain relief, and in low doses to help prevent blood clots.",
+    usedFor:"Higher doses relieve pain and fever. Low-dose aspirin is often prescribed long-term to reduce the risk of heart attack and stroke in people at high risk.",
+    howToUse:"Take with food, exactly as your doctor or the packet directs. If prescribed for heart protection, do not stop taking it without medical advice.",
+    sideEffects:["Indigestion or stomach irritation","Increased bleeding or bruising","Ringing in the ears at high doses"],
+    warnings:"Do not give aspirin to children under 16 unless a doctor says so. Avoid if you have stomach ulcers, bleeding problems, or an allergy to NSAIDs. Ask a doctor before use in pregnancy.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"amoxicillin", name:"Amoxicillin", generic:"Amoxicillin (penicillin antibiotic)", category:"Antibiotics", icon:"🦠",
+    strengths:"250 mg · 500 mg capsules · suspension", popular:true,
+    desc:"Prescription antibiotic used for many bacterial infections.",
+    usedFor:"Amoxicillin treats bacterial infections such as chest infections, ear and throat infections, dental infections, and urinary tract infections. It does not work against viruses like the common cold.",
+    howToUse:"Only take amoxicillin if prescribed for you. Take it at evenly spaced times as directed and complete the full course, even if you feel better.",
+    sideEffects:["Nausea, diarrhoea or stomach upset","Skin rash","Thrush (yeast infection)"],
+    warnings:"Do not take if you are allergic to penicillin. Seek urgent help for swelling of the lips or tongue, difficulty breathing, or a severe rash. Tell your doctor about all other medicines you take.",
+    storage:"Store capsules below 25°C. Liquid suspension usually goes in the fridge and must be used within the time stated on the label." },
+
+  { id:"azithromycin", name:"Azithromycin", generic:"Azithromycin (macrolide antibiotic)", category:"Antibiotics", icon:"💉",
+    strengths:"250 mg · 500 mg tablets",
+    desc:"Prescription antibiotic for chest, throat and some other infections.",
+    usedFor:"Azithromycin is prescribed for certain bacterial infections, including some chest infections, sinus and throat infections, and some sexually transmitted infections.",
+    howToUse:"Take exactly as prescribed, usually once a day for a short course. Complete the course and do not share antibiotics with others.",
+    sideEffects:["Nausea, stomach pain or diarrhoea","Headache","Changes in taste"],
+    warnings:"Tell your doctor if you have liver or heart rhythm problems, or are allergic to macrolide antibiotics. Seek urgent help for severe allergic reactions or severe diarrhoea.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"vitamin-d", name:"Vitamin D", generic:"Cholecalciferol (Vitamin D3)", category:"Vitamins", icon:"☀️",
+    strengths:"400 IU · 1000 IU tablets · drops", popular:true,
+    desc:"Supports healthy bones, teeth and the immune system.",
+    usedFor:"Vitamin D helps the body absorb calcium and keeps bones, teeth and muscles healthy. Supplements are often recommended when sunlight exposure is low or levels are deficient.",
+    howToUse:"Take as directed on the packet or by your doctor. Taking it with a meal containing some fat can help absorption. Avoid taking several products containing vitamin D at the same time.",
+    sideEffects:["Usually well tolerated at normal doses","Too much over a long time can raise calcium levels, causing nausea, thirst or kidney problems"],
+    warnings:"Ask a doctor before high-dose use, especially if you have kidney problems, high calcium levels, or take medicines such as thiazide diuretics.",
+    storage:"Store in a cool, dry place away from direct sunlight." },
+
+  { id:"vitamin-c", name:"Vitamin C", generic:"Ascorbic acid", category:"Vitamins", icon:"🍊",
+    strengths:"500 mg · 1000 mg tablets · effervescent",
+    desc:"Antioxidant vitamin that supports immunity and skin health.",
+    usedFor:"Vitamin C supports the immune system, helps the body absorb iron from food, and is needed for healthy skin and wound healing.",
+    howToUse:"Take as directed on the packet, with or without food. Most people get enough vitamin C from a balanced diet rich in fruit and vegetables.",
+    sideEffects:["Generally safe at normal doses","High doses may cause stomach cramps, nausea or diarrhoea"],
+    warnings:"People with kidney problems or a history of kidney stones should ask a doctor before taking high doses.",
+    storage:"Store in a cool, dry place, tightly closed, away from moisture." },
+
+  { id:"multivitamin", name:"Multivitamin", generic:"Mixed vitamins & minerals", category:"Vitamins", icon:"🌿",
+    strengths:"Daily tablets · gummies · syrup",
+    desc:"A daily mix of essential vitamins and minerals.",
+    usedFor:"Multivitamins help fill small gaps in the diet and support general health, energy and immunity, especially when diet is limited.",
+    howToUse:"Take one daily with food, or as directed on the packet. A supplement does not replace a balanced diet.",
+    sideEffects:["Mild stomach upset if taken on an empty stomach","Bright yellow urine from B vitamins is harmless"],
+    warnings:"Check the label for vitamin A and iron content, especially in pregnancy and for children. Keep iron-containing products away from children.",
+    storage:"Store in a cool, dry place with the lid tightly closed." },
+
+  { id:"metformin", name:"Metformin", generic:"Metformin hydrochloride", category:"Diabetes", icon:"🩸",
+    strengths:"500 mg · 850 mg · 1000 mg tablets", popular:true,
+    desc:"First-line prescription medicine for type 2 diabetes.",
+    usedFor:"Metformin lowers blood sugar in people with type 2 diabetes by reducing glucose production in the liver and improving how the body responds to insulin. It is used alongside diet and exercise.",
+    howToUse:"Take with meals exactly as prescribed. Your doctor may start with a low dose and increase it slowly. Continue regular blood sugar and kidney checks as advised.",
+    sideEffects:["Nausea, stomach upset or diarrhoea, especially at first","Metallic taste","Long-term use can lower vitamin B12 levels"],
+    warnings:"Tell your doctor if you have kidney or liver problems, drink a lot of alcohol, or are having a scan with contrast dye. Seek urgent help for severe vomiting, stomach pain or rapid breathing.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"glimepiride", name:"Glimepiride", generic:"Glimepiride (sulfonylurea)", category:"Diabetes", icon:"🍬",
+    strengths:"1 mg · 2 mg · 4 mg tablets",
+    desc:"Prescription medicine that helps the body release insulin.",
+    usedFor:"Glimepiride is used to control blood sugar in type 2 diabetes when diet, exercise and other medicines are not enough.",
+    howToUse:"Take once daily with breakfast or the first main meal, exactly as prescribed. Do not skip meals while taking it.",
+    sideEffects:["Low blood sugar (shakiness, sweating, hunger)","Weight gain","Nausea or headache"],
+    warnings:"Learn the signs of low blood sugar and how to treat it. Alcohol increases the risk. Tell your doctor about all other medicines, as many can affect blood sugar.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"amlodipine", name:"Amlodipine", generic:"Amlodipine besylate", category:"Blood Pressure", icon:"❤️",
+    strengths:"5 mg · 10 mg tablets", popular:true,
+    desc:"Prescription medicine that lowers high blood pressure.",
+    usedFor:"Amlodipine relaxes blood vessels, lowering blood pressure and reducing strain on the heart. It is also used for some types of chest pain (angina).",
+    howToUse:"Take once a day at the same time, with or without food, exactly as prescribed. Keep taking it even if you feel well, and do not stop suddenly without medical advice.",
+    sideEffects:["Swollen ankles","Headache, flushing or feeling dizzy","Tiredness"],
+    warnings:"Tell your doctor if you have liver or heart problems, or are pregnant or planning pregnancy. Avoid grapefruit juice, which can increase its effect.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"losartan", name:"Losartan", generic:"Losartan potassium (ARB)", category:"Blood Pressure", icon:"🫀",
+    strengths:"25 mg · 50 mg · 100 mg tablets",
+    desc:"Prescription medicine for high blood pressure and kidney protection.",
+    usedFor:"Losartan lowers blood pressure by relaxing blood vessels. It is also used to protect the kidneys in some people with type 2 diabetes.",
+    howToUse:"Take once daily at the same time, exactly as prescribed. Your doctor will monitor your blood pressure, kidney function and potassium levels.",
+    sideEffects:["Dizziness, especially when standing up","Tiredness","Rarely, cough or taste changes"],
+    warnings:"Do not take during pregnancy. Tell your doctor if you have kidney or liver problems, or take potassium supplements or salt substitutes.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"cetirizine", name:"Cetirizine", generic:"Cetirizine hydrochloride (antihistamine)", category:"Allergy", icon:"🤧",
+    strengths:"10 mg tablets · 1 mg/ml syrup", popular:true,
+    desc:"Antihistamine for hay fever, allergies and itchy skin.",
+    usedFor:"Cetirizine relieves allergy symptoms such as sneezing, runny or itchy nose, watery eyes, and itchy skin rashes like hives.",
+    howToUse:"Usually taken once a day, following the packet or your doctor's advice. It can be taken with or without food.",
+    sideEffects:["Feeling sleepy or tired in some people","Dry mouth","Headache"],
+    warnings:"If it makes you sleepy, do not drive. Avoid alcohol, which can increase drowsiness. Ask a doctor before use in pregnancy or severe kidney problems.",
+    storage:"Store below 25°C in a dry place, out of reach of children." },
+
+  { id:"loratadine", name:"Loratadine", generic:"Loratadine (antihistamine)", category:"Allergy", icon:"🌼",
+    strengths:"10 mg tablets · syrup",
+    desc:"Non-drowsy antihistamine for hay fever and allergies.",
+    usedFor:"Loratadine treats hay fever and allergy symptoms including sneezing, itchy eyes and nose, and itchy skin rashes.",
+    howToUse:"Usually taken once a day, following the packet instructions. It is less likely to cause sleepiness than older antihistamines.",
+    sideEffects:["Headache","Dry mouth","Rarely, stomach upset"],
+    warnings:"Ask a doctor or pharmacist before use if you are pregnant, breastfeeding, or have severe liver problems.",
+    storage:"Store below 25°C in a dry place, out of reach of children." }
+];
+
+/* HELPERS */
+const $ = s => document.querySelector(s);
+const byId = id => MEDICINES.find(m => m.id === id);
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function medCard(m){
+  return `<button class="med-card" onclick="location.hash='#medicine/${m.id}'" aria-label="View ${esc(m.name)} information">
+    <span class="med-top"><span class="pill">${esc(m.category)}</span><span class="med-icon">${m.icon}</span></span>
+    <h3>${esc(m.name)}</h3>
+    <span class="generic">${esc(m.generic)}</span>
+    <span class="desc">${esc(m.desc)}</span>
+    <span class="med-meta"><span class="strength">${esc(m.strengths.split("·")[0].trim())}</span><span class="more">View info →</span></span>
+  </button>`;
+}
+
+/* HOME */
+$("#statMedicines").textContent = MEDICINES.length;
+
+$("#categoryGrid").innerHTML = CATEGORIES.map(c => {
+  const count = MEDICINES.filter(m => m.category === c.name).length;
+  return `<button class="cat-card" onclick="openCategory('${c.name}')">
+    <span class="icon" style="background:${c.color}">${c.icon}</span>
+    <h3>${c.name}</h3><p>${c.blurb}</p><p><strong>${count}</strong> medicines</p>
+  </button>`;
+}).join("");
+
+$("#popularGrid").innerHTML = MEDICINES.filter(m => m.popular).map(medCard).join("");
+
+$("#footerCategories").innerHTML = CATEGORIES.map(c =>
+  `<li><a href="#medicines" onclick="openCategory('${c.name}');return false;">${c.name}</a></li>`).join("");
+
+/* MEDICINES PAGE */
+let activeCategory = "All";
+let searchTerm = "";
+
+function renderFilters(){
+  const names = ["All", ...CATEGORIES.map(c => c.name)];
+  $("#filterBar").innerHTML = names.map(n =>
+    `<button class="filter-btn ${n===activeCategory?'active':''}" onclick="setCategory('${n}')">${n}</button>`).join("");
+}
+function renderList(){
+  const q = searchTerm.trim().toLowerCase();
+  const list = MEDICINES.filter(m =>
+    (activeCategory === "All" || m.category === activeCategory) &&
+    (!q || (m.name+" "+m.generic+" "+m.category+" "+m.desc).toLowerCase().includes(q)));
+  $("#medicineGrid").innerHTML = list.map(medCard).join("");
+  $("#emptyState").hidden = list.length > 0;
+  $("#resultCount").textContent = list.length === 1
+    ? "Showing 1 medicine"
+    : `Showing ${list.length} medicines` + (activeCategory!=="All" ? ` in ${activeCategory}` : "") + (q ? ` matching “${searchTerm.trim()}”` : "");
+}
+function setCategory(name){ activeCategory = name; renderFilters(); renderList(); }
+function openCategory(name){
+  activeCategory = name; searchTerm = ""; $("#listSearchInput").value = "";
+  renderFilters(); renderList();
+  if (location.hash !== "#medicines") location.hash = "#medicines"; else showView("medicines");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function runSearch(term){
+  searchTerm = term; $("#listSearchInput").value = term;
+  renderFilters(); renderList();
+  if (location.hash !== "#medicines") location.hash = "#medicines"; else showView("medicines");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("#heroSearchForm").addEventListener("submit", e => { e.preventDefault(); runSearch($("#heroSearchInput").value); });
+$("#headerSearchForm").addEventListener("submit", e => { e.preventDefault(); runSearch($("#headerSearchInput").value); });
+$("#listSearchForm").addEventListener("submit", e => { e.preventDefault(); searchTerm = $("#listSearchInput").value; renderList(); });
+$("#listSearchInput").addEventListener("input", e => { searchTerm = e.target.value; renderList(); });
+$("#navCategories").addEventListener("click", () => setCategory("All"));
+
+/* DETAILS PAGE */
+function renderDetails(m){
+  const related = MEDICINES.filter(x => x.category === m.category && x.id !== m.id).slice(0,3);
+  const fallback = MEDICINES.filter(x => x.id !== m.id && x.popular).slice(0,3);
+  const rel = related.length ? related : fallback;
+  $("#detailsWrap").innerHTML = `
+    <a class="back-link" href="#medicines">← Back to all medicines</a>
+    <div class="detail-head">
+      <div class="detail-icon">${m.icon}</div>
+      <div>
+        <span class="pill">${esc(m.category)}</span>
+        <h1>${esc(m.name)}</h1>
+        <p class="generic">Generic name: ${esc(m.generic)}</p>
+        <div class="detail-tags">
+          <span class="tag">💊 Strengths: ${esc(m.strengths)}</span>
+          <span class="tag">📂 Category: ${esc(m.category)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="info-card"><h3>🎯 What it is used for</h3><p>${esc(m.usedFor)}</p></div>
+      <div class="info-card"><h3>📖 How to use</h3><p>${esc(m.howToUse)}</p></div>
+      <div class="info-card"><h3>⚠️ Side effects</h3><ul>${m.sideEffects.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>
+      <div class="info-card"><h3>🛑 Warnings</h3><p>${esc(m.warnings)}</p></div>
+      <div class="info-card"><h3>🧊 Storage</h3><p>${esc(m.storage)}</p></div>
+      <div class="info-card"><h3>ℹ️ Quick summary</h3><p>${esc(m.desc)} Always check the packet leaflet for full, up-to-date information about this medicine.</p></div>
+    </div>
+
+    <div class="disclaimer"><span class="icon">⚠️</span><p><strong>Disclaimer:</strong> This website is for information only and is not a substitute for medical advice. Always consult a doctor. Never start, stop or change a prescribed medicine without medical advice.</p></div>
+
+    <section class="block">
+      <div class="section-head"><div><h2>Related Medicines</h2><p>More medicines in ${esc(m.category)}.</p></div></div>
+      <div class="med-grid">${rel.map(medCard).join("")}</div>
+    </section>
+    <div class="spacer"></div>`;
+}
+
+/* ROUTER — hash-based 3 pages */
+function showView(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  $("#view-" + name).classList.add("active");
+  document.querySelectorAll("#mainNav a").forEach(a =>
+    a.classList.toggle("active", a.dataset.nav === name || (name==="details" && a.dataset.nav==="medicines")));
+}
+function route(){
+  const hash = location.hash || "#home";
+  if (hash.startsWith("#medicine/")){
+    const m = byId(hash.replace("#medicine/",""));
+    if (m){ renderDetails(m); showView("details"); window.scrollTo(0,0); return; }
+  }
+  if (hash === "#medicines"){ renderFilters(); renderList(); showView("medicines"); return; }
+  showView("home");
+}
+window.addEventListener("hashchange", route);
+renderFilters(); renderList(); route();
+</script>
+</body>
+</html>
